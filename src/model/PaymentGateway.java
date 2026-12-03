@@ -1,47 +1,69 @@
 package model;
 
-/** Boundary class that hides the external payment provider (Assignment 3: PaymentGateway). */
-public class PaymentGateway {
+/** Boundary class that simulates the external payment provider. */
+public class PaymentGateway implements PaymentProcessor {
     private String gatewayUrl;
     private String merchantId;
     private int timeoutSec;
-    private int txnCounter;
+    private String[] supportedMethods;
+    private int txnCounter = 1000;
 
-    public PaymentGateway(String gatewayUrl, String merchantId, int timeoutSec) {
+    public PaymentGateway(String gatewayUrl, String merchantId, String[] supportedMethods) {
         this.gatewayUrl = gatewayUrl;
         this.merchantId = merchantId;
-        this.timeoutSec = timeoutSec;
-        this.txnCounter = 1000;
+        this.supportedMethods = supportedMethods;
+        this.timeoutSec = 30;
     }
 
+    // Constructor 2 (overloaded): default provider that accepts CARD and WALLET
     public PaymentGateway() {
-        this("https://pay.example.com", "HOSP-001", 30);
+        this("https://pay.hospital.local", "HOSP-001", new String[] { "CARD", "WALLET" });
     }
 
-    // simulated provider: CARD and WALLET are accepted, anything else is declined
+    @Override
     public String sendPaymentRequest(double amount, String method) {
-        boolean validMethod = method.equals("CARD") || method.equals("WALLET");
-        if (amount > 0 && validMethod) {
-            txnCounter++;
-            return "TXN" + txnCounter;
+        if (amount <= 0 || !isSupported(method)) {
+            return null;
         }
-        return "DECLINED";
+        txnCounter++;
+        return "TXN" + txnCounter;
     }
 
+    @Override
     public String getPaymentStatus(String txnRef) {
-        if (txnRef.startsWith("TXN")) {
-            return "SUCCESS";
-        }
-        return "FAILED";
+        return txnRef == null ? "FAILED" : "SUCCESS";
     }
 
+    @Override
     public boolean requestRefund(String txnRef, double amount) {
-        return txnRef.startsWith("TXN") && amount > 0;
+        return txnRef != null && amount > 0;
+    }
+
+    @Override
+    public String[] getSupportedMethods() {
+        String[] copy = new String[supportedMethods.length];
+        for (int i = 0; i < copy.length; i++) {
+            copy[i] = supportedMethods[i];
+        }
+        return copy;
+    }
+
+    private boolean isSupported(String method) {
+        if (method == null) {
+            return false;
+        }
+        for (int i = 0; i < supportedMethods.length; i++) {
+            if (supportedMethods[i].equalsIgnoreCase(method)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public String getGatewayUrl() { return gatewayUrl; }
     public void setGatewayUrl(String gatewayUrl) { this.gatewayUrl = gatewayUrl; }
     public String getMerchantId() { return merchantId; }
+    public void setMerchantId(String merchantId) { this.merchantId = merchantId; }
     public int getTimeoutSec() { return timeoutSec; }
     public void setTimeoutSec(int timeoutSec) { this.timeoutSec = timeoutSec; }
 }

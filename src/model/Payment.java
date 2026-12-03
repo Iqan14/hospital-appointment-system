@@ -1,6 +1,5 @@
 package model;
 
-/** Online payment of the consultation fee (Assignment 3: Payment). */
 public class Payment {
     public static final String PENDING = "PENDING";
     public static final String PAID = "PAID";
@@ -12,6 +11,7 @@ public class Payment {
     private String method;
     private String status;
     private String transactionRef;
+    private String paidAt;
     private String payerName;
 
     public Payment(String paymentId, double amount, String method, String payerName) {
@@ -20,31 +20,27 @@ public class Payment {
         this.method = method;
         this.payerName = payerName;
         this.status = PENDING;
-        this.transactionRef = "none";
     }
 
-    // overloaded: the default method is CARD
-    public Payment(String paymentId, double amount, String payerName) {
-        this(paymentId, amount, "CARD", payerName);
+    // Constructor 2 (overloaded)
+    public Payment(String paymentId, double amount, String method) {
+        this(paymentId, amount, method, "unknown");
     }
 
-    public boolean process(PaymentGateway gw) {
-        String ref = gw.sendPaymentRequest(amount, method);
-        if (ref.equals("DECLINED")) {
-            status = FAILED;
-            return false;
-        }
-        transactionRef = ref;
-        if (gw.getPaymentStatus(ref).equals("SUCCESS")) {
+    /** DIP: depends on the PaymentProcessor interface, not on the concrete PaymentGateway. */
+    public boolean process(PaymentProcessor gateway) {
+        transactionRef = gateway.sendPaymentRequest(amount, method);
+        if (transactionRef != null && gateway.getPaymentStatus(transactionRef).equals("SUCCESS")) {
             status = PAID;
+            paidAt = "2026-11-22";
             return true;
         }
         status = FAILED;
         return false;
     }
 
-    public boolean refund(PaymentGateway gw) {
-        if (status.equals(PAID) && gw.requestRefund(transactionRef, amount)) {
+    public boolean refund(PaymentProcessor gateway) {
+        if (status.equals(PAID) && gateway.requestRefund(transactionRef, amount)) {
             status = REFUNDED;
             return true;
         }
@@ -53,19 +49,20 @@ public class Payment {
 
     public Receipt generateReceipt() {
         if (status.equals(PAID)) {
-            Receipt r = new Receipt("RC-" + paymentId, amount, payerName);
-            r.generate(this);
-            return r;
+            return new Receipt(this);
         }
         return null;
     }
 
-    public String getStatus() { return status; }
     public String getPaymentId() { return paymentId; }
+    public void setPaymentId(String paymentId) { this.paymentId = paymentId; }
     public double getAmount() { return amount; }
     public void setAmount(double amount) { this.amount = amount; }
     public String getMethod() { return method; }
     public void setMethod(String method) { this.method = method; }
+    public String getStatus() { return status; }
     public String getTransactionRef() { return transactionRef; }
+    public String getPaidAt() { return paidAt; }
     public String getPayerName() { return payerName; }
+    public void setPayerName(String payerName) { this.payerName = payerName; }
 }
