@@ -3,6 +3,7 @@
 **Course:** Software Design & Analysis (CS3004), FAST-NUCES
 **Student:** Syed Muhammad Iqan Hashmi, 24P-0503, BCS-9A
 **Project:** Hospital Appointment System (same project as Assignments 1 to 4)
+**Demo video:** https://youtu.be/tCL1DRcmAik
 
 ## Packages and classes
 | Package | Classes |
@@ -30,7 +31,6 @@ Login / Register, Find & Book, Appointments (cancel, reschedule), Doctor Desk (d
 - **LSP and ISP:** checked, not applied (no violation / no fat interface in this project); reasons are in the report.
 
 ## Screenshots
-Add at least 3 screenshots of your running GUI here (login, booking, appointments, doctor desk, administration), for example `docs/login.png`:
 
 ![Login](docs/login.png)
 ![Booking](docs/booking.png)
