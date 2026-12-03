@@ -1,55 +1,48 @@
 package model;
 
-/** Receptionist: child of User (Assignment 3: Receptionist). */
 public class Receptionist extends User {
     private String employeeId;
     private String deskNo;
     private String shift;
-    private int bookingsMade;
+    private String joinDate;
 
     public Receptionist(String userId, String name, String email, String phone, String password,
-                        String employeeId, String deskNo, String shift) {
+                        String employeeId, String deskNo, String shift, String joinDate) {
         super(userId, name, email, phone, password);
         this.employeeId = employeeId;
         this.deskNo = deskNo;
         this.shift = shift;
-        this.bookingsMade = 0;
+        this.joinDate = joinDate;
     }
 
-    // ----- operations from Assignment 3 -----
-    public Appointment bookForPatient(AppointmentController c, String patientId, String docId,
-                                      String slotId, String reason, boolean payOnline, String method) {
-        Appointment a = c.bookAppointment(patientId, docId, slotId, reason, payOnline, method, "RECEPTIONIST");
-        if (a != null) {
-            bookingsMade++;
-        }
-        return a;
+    // Constructor 2 (overloaded)
+    public Receptionist(String userId, String name, String email, String password, String employeeId) {
+        super(userId, name, email, password);
+        this.employeeId = employeeId;
+        this.deskNo = "1";
+        this.shift = "Morning";
+        this.joinDate = "unknown";
     }
 
-    public boolean cancelForPatient(AppointmentController c, String appId) {
-        return c.cancelAppointment(appId);
-    }
+    @Override
+    public String getRole() { return "RECEPTIONIST"; }
 
-    public boolean rescheduleForPatient(AppointmentController c, String appId, String newSlotId) {
-        return c.rescheduleAppointment(appId, newSlotId);
-    }
-
-    public Appointment[] viewDailyAppointments(AppointmentController c, String docId, String date) {
-        return c.getDailyAppointments(docId, date);
-    }
-
-    public String getRole() {
-        return "RECEPTIONIST";
-    }
-
+    @Override
     public String[] getMenuOptions() {
         return new String[] { "Book for a patient", "Cancel for a patient",
                               "Reschedule for a patient", "Daily appointments" };
     }
 
-    public String describe() {
-        return super.describe() + " | desk " + deskNo + ", " + shift + " shift";
+    @Override
+    public String[] getAllowedScreens() {
+        return new String[] { SCREEN_LOGIN, SCREEN_BOOKING, SCREEN_APPOINTMENTS, SCREEN_DOCTOR };
     }
+
+    @Override
+    public boolean canActForPatients() { return true; }
+
+    @Override
+    public String describe() { return super.describe() + " | desk " + deskNo; }
 
     public String getEmployeeId() { return employeeId; }
     public void setEmployeeId(String employeeId) { this.employeeId = employeeId; }
@@ -57,5 +50,6 @@ public class Receptionist extends User {
     public void setDeskNo(String deskNo) { this.deskNo = deskNo; }
     public String getShift() { return shift; }
     public void setShift(String shift) { this.shift = shift; }
-    public int getBookingsMade() { return bookingsMade; }
+    public String getJoinDate() { return joinDate; }
+    public void setJoinDate(String joinDate) { this.joinDate = joinDate; }
 }

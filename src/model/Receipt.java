@@ -1,6 +1,5 @@
 package model;
 
-/** Proof of a successful payment; implements the Exportable interface (Assignment 3: Receipt). */
 public class Receipt implements Exportable {
     private String receiptNo;
     private String issuedAt;
@@ -8,46 +7,42 @@ public class Receipt implements Exportable {
     private String patientName;
     private String transactionRef;
 
-    public Receipt(String receiptNo, double amount, String patientName) {
-        this(receiptNo, amount, patientName, "2026-11-22");
-    }
-
-    public Receipt(String receiptNo, double amount, String patientName, String issuedAt) {
+    public Receipt(String receiptNo, String issuedAt, double amount, String patientName, String transactionRef) {
         this.receiptNo = receiptNo;
+        this.issuedAt = issuedAt;
         this.amount = amount;
         this.patientName = patientName;
-        this.issuedAt = issuedAt;
-        this.transactionRef = "none";
+        this.transactionRef = transactionRef;
     }
 
-    public void generate(Payment p) {
-        this.amount = p.getAmount();
-        this.transactionRef = p.getTransactionRef();
+    // Constructor 2 (overloaded): built from a successful payment
+    public Receipt(Payment p) {
+        this("RC-" + p.getPaymentId(), p.getPaidAt(), p.getAmount(), p.getPayerName(), p.getTransactionRef());
     }
 
-    public String getDetails() {
-        return "Receipt " + receiptNo + " | " + patientName + " | Rs. " + amount + " | " + issuedAt;
-    }
-
-    // Exportable: printable text of the receipt (the amount is also shown as a whole number)
+    @Override
     public String export() {
-        int wholeRupees = (int) amount;
+        int wholeRupees = (int) amount;      // casting
         return "----- PAYMENT RECEIPT -----\n"
-             + "Receipt no : " + receiptNo + "\n"
-             + "Patient    : " + patientName + "\n"
-             + "Amount     : Rs. " + amount + " (about Rs. " + wholeRupees + ")\n"
-             + "Txn ref    : " + transactionRef + "\n"
-             + "Issued on  : " + issuedAt + "\n"
-             + "---------------------------";
+                + "Receipt no : " + receiptNo + "\n"
+                + "Patient    : " + patientName + "\n"
+                + "Amount     : Rs. " + amount + " (about Rs. " + wholeRupees + ")\n"
+                + "Txn ref    : " + transactionRef + "\n"
+                + "Issued on  : " + issuedAt + "\n"
+                + "---------------------------";
     }
 
-    public String getTitle() {
-        return "Receipt " + receiptNo;
-    }
+    @Override
+    public String getTitle() { return "Receipt " + receiptNo; }
 
     public String getReceiptNo() { return receiptNo; }
+    public void setReceiptNo(String receiptNo) { this.receiptNo = receiptNo; }
     public String getIssuedAt() { return issuedAt; }
+    public void setIssuedAt(String issuedAt) { this.issuedAt = issuedAt; }
     public double getAmount() { return amount; }
+    public void setAmount(double amount) { this.amount = amount; }
     public String getPatientName() { return patientName; }
     public void setPatientName(String patientName) { this.patientName = patientName; }
+    public String getTransactionRef() { return transactionRef; }
+    public void setTransactionRef(String transactionRef) { this.transactionRef = transactionRef; }
 }

@@ -1,12 +1,12 @@
 package model;
 
-/** Department groups doctors (aggregation) (Assignment 3: Department). */
+/** Groups doctors (aggregation) and finds them by specialization or name. */
 public class Department {
     private String departmentId;
     private String name;
     private String location;
     private String contactNo;
-    private Doctor[] doctors = new Doctor[10];   // array of Doctor objects
+    private Doctor[] doctors = new Doctor[20];
     private int doctorCount = 0;
 
     public Department(String departmentId, String name, String location, String contactNo) {
@@ -16,14 +16,14 @@ public class Department {
         this.contactNo = contactNo;
     }
 
+    // Constructor 2 (overloaded)
     public Department(String departmentId, String name) {
         this(departmentId, name, "Main building", "not given");
     }
 
     public void addDoctor(Doctor d) {
-        if (d != null && doctorCount < doctors.length) {
-            doctors[doctorCount] = d;
-            doctorCount++;
+        if (doctorCount < doctors.length) {
+            doctors[doctorCount++] = d;
         }
     }
 
@@ -35,30 +35,34 @@ public class Department {
         return result;
     }
 
-    public Doctor[] findBySpecialization(String spec) {
-        int matches = 0;
+    public Doctor[] findBySpecialization(String keyword) {
+        String key = keyword.toLowerCase();
+        int n = 0;
         for (int i = 0; i < doctorCount; i++) {
-            if (doctors[i].getSpecialization().toLowerCase().contains(spec.toLowerCase())) {
-                matches++;
+            if (matches(doctors[i], key)) {
+                n++;
             }
         }
-        Doctor[] result = new Doctor[matches];
+        Doctor[] result = new Doctor[n];
         int k = 0;
         for (int i = 0; i < doctorCount; i++) {
-            if (doctors[i].getSpecialization().toLowerCase().contains(spec.toLowerCase())) {
-                result[k] = doctors[i];
-                k++;
+            if (matches(doctors[i], key)) {
+                result[k++] = doctors[i];
             }
         }
         return result;
     }
 
+    private boolean matches(Doctor d, String key) {
+        return d.getSpecialization().toLowerCase().contains(key) || d.getName().toLowerCase().contains(key);
+    }
+
     public String getDepartmentId() { return departmentId; }
+    public void setDepartmentId(String departmentId) { this.departmentId = departmentId; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public String getLocation() { return location; }
     public void setLocation(String location) { this.location = location; }
     public String getContactNo() { return contactNo; }
     public void setContactNo(String contactNo) { this.contactNo = contactNo; }
-    public int getDoctorCount() { return doctorCount; }
 }

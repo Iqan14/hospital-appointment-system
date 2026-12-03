@@ -1,26 +1,23 @@
 package model;
 
-/** Appointment report for a period; implements the Exportable interface (Assignment 3: Report). */
 public class Report implements Exportable {
     private String reportId;
     private String fromDate;
     private String toDate;
     private String generatedOn;
-    private Appointment[] appointments;     // aggregation: the report only collects appointments
-    private int count;
+    private Appointment[] appointments = new Appointment[0];
+    private int count = 0;
 
-    public Report(String reportId, String fromDate, String toDate) {
+    public Report(String reportId, String fromDate, String toDate, String generatedOn) {
         this.reportId = reportId;
         this.fromDate = fromDate;
         this.toDate = toDate;
-        this.generatedOn = "2026-11-22";
-        this.appointments = new Appointment[0];
-        this.count = 0;
+        this.generatedOn = generatedOn;
     }
 
-    // overloaded: report for all dates
-    public Report(String reportId) {
-        this(reportId, "0000-00-00", "9999-99-99");
+    // Constructor 2 (overloaded)
+    public Report(String fromDate, String toDate) {
+        this("RPT-" + fromDate, fromDate, toDate, "2026-11-22");
     }
 
     // an array is passed to this method; only appointments inside the period are kept
@@ -36,42 +33,42 @@ public class Report implements Exportable {
         }
     }
 
-    public int countByStatus(String s) {
-        int total = 0;
+    public int countByStatus(String status) {
+        int c = 0;
         for (int i = 0; i < count; i++) {
-            if (appointments[i].getStatus().equals(s)) {
-                total++;
+            if (appointments[i].getStatus().equals(status)) {
+                c++;
             }
         }
-        return total;
+        return c;
     }
 
+    private String line(String status) {
+        int c = countByStatus(status);
+        int percent = count == 0 ? 0 : c * 100 / count;
+        return status + ": " + c + " (" + percent + "%)\n";
+    }
+
+    @Override
     public String export() {
-        String text = "===== APPOINTMENT REPORT " + reportId + " =====\n"
-                    + "Period: " + fromDate + " to " + toDate + " (generated " + generatedOn + ")\n"
-                    + "Total appointments: " + count + "\n";
-        String[] states = { Appointment.CONFIRMED, Appointment.CANCELLED,
-                            Appointment.COMPLETED, Appointment.NO_SHOW };
-        for (int i = 0; i < states.length; i++) {
-            int c = countByStatus(states[i]);
-            double percent = 0;
-            if (count > 0) {
-                percent = (double) c * 100 / count;
-            }
-            text = text + states[i] + ": " + c + " (" + (int) percent + "%)\n";
-        }
-        return text + "==============================================";
+        return "===== APPOINTMENT REPORT " + reportId + " =====\n"
+                + "Period: " + fromDate + " to " + toDate + " (generated " + generatedOn + ")\n"
+                + "Total appointments: " + count + "\n"
+                + line(Appointment.CONFIRMED) + line(Appointment.CANCELLED)
+                + line(Appointment.COMPLETED) + line(Appointment.NO_SHOW)
+                + "==============================================";
     }
 
-    public String getTitle() {
-        return "Report " + reportId;
-    }
+    @Override
+    public String getTitle() { return "Report " + reportId; }
 
     public String getReportId() { return reportId; }
+    public void setReportId(String reportId) { this.reportId = reportId; }
     public String getFromDate() { return fromDate; }
     public void setFromDate(String fromDate) { this.fromDate = fromDate; }
     public String getToDate() { return toDate; }
     public void setToDate(String toDate) { this.toDate = toDate; }
     public String getGeneratedOn() { return generatedOn; }
+    public void setGeneratedOn(String generatedOn) { this.generatedOn = generatedOn; }
     public int getCount() { return count; }
 }

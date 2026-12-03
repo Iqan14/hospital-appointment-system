@@ -1,6 +1,5 @@
 package model;
 
-/** Notes recorded for a completed appointment (Assignment 3: ConsultationNote). */
 public class ConsultationNote {
     private String noteId;
     private String noteText;
@@ -14,29 +13,35 @@ public class ConsultationNote {
         this.updatedAt = createdAt;
     }
 
+    // Constructor 2 (overloaded)
     public ConsultationNote(String noteId, String noteText) {
         this(noteId, noteText, "2026-11-22");
     }
 
     public boolean save(String text) {
-        if (text != null && text.length() > 0) {
-            noteText = text;
-            return true;
+        if (text == null || text.trim().length() == 0) {
+            return false;
         }
-        return false;
+        this.noteText = text.trim();
+        return true;
     }
 
     public boolean update(String text) {
-        boolean saved = save(text);
-        if (saved) {
-            updatedAt = "2026-11-22 (edited)";
+        boolean ok = save(text);
+        if (ok) {
+            updatedAt = "2026-11-22";
         }
-        return saved;
+        return ok;
     }
 
     public String getText() { return noteText; }
+
     public String getNoteId() { return noteId; }
-    public String getCreatedAt() { return createdAt; }
-    public String getUpdatedAt() { return updatedAt; }
+    public void setNoteId(String noteId) { this.noteId = noteId; }
+    public String getNoteText() { return noteText; }
     public void setNoteText(String noteText) { this.noteText = noteText; }
+    public String getCreatedAt() { return createdAt; }
+    public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
+    public String getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(String updatedAt) { this.updatedAt = updatedAt; }
 }

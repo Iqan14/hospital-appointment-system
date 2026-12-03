@@ -1,6 +1,6 @@
 package model;
 
-/** One bookable period of a doctor (Assignment 3: TimeSlot). */
+/** One bookable period of a doctor. book() checks and marks in one step (no double booking). */
 public class TimeSlot {
     public static final String FREE = "FREE";
     public static final String BOOKED = "BOOKED";
@@ -10,29 +10,24 @@ public class TimeSlot {
     private String startTime;
     private String endTime;
     private String status;
-    private int hoursFromNow;     // simulated clock: hours between "now" (08:00 today) and the slot
+    private int hoursFromNow;     // distance from the simulated clock, used by the 24-hour rule
 
-    // Constructor 1: status given
-    public TimeSlot(String slotId, String date, String startTime, String endTime,
-                    int hoursFromNow, String status) {
+    public TimeSlot(String slotId, String date, String startTime, String endTime, int hoursFromNow) {
         this.slotId = slotId;
         this.date = date;
         this.startTime = startTime;
         this.endTime = endTime;
         this.hoursFromNow = hoursFromNow;
-        this.status = status;
+        this.status = FREE;
     }
 
-    // Constructor 2 (overloaded): a new slot is FREE
-    public TimeSlot(String slotId, String date, String startTime, String endTime, int hoursFromNow) {
-        this(slotId, date, startTime, endTime, hoursFromNow, FREE);
+    // Constructor 2 (overloaded)
+    public TimeSlot(String slotId, String date, String startTime, String endTime) {
+        this(slotId, date, startTime, endTime, 0);
     }
 
-    public boolean isFree() {
-        return status.equals(FREE);
-    }
+    public boolean isFree() { return status.equals(FREE); }
 
-    // check and mark in one step, so a slot can never be booked twice
     public boolean book() {
         if (isFree()) {
             status = BOOKED;
@@ -41,15 +36,12 @@ public class TimeSlot {
         return false;
     }
 
-    public void release() {
-        status = FREE;
-    }
+    public void release() { status = FREE; }
 
-    public String getStartDateTime() {
-        return date + " " + startTime;
-    }
+    public String getStartDateTime() { return date + " " + startTime; }
 
     public String getSlotId() { return slotId; }
+    public void setSlotId(String slotId) { this.slotId = slotId; }
     public String getDate() { return date; }
     public void setDate(String date) { this.date = date; }
     public String getStartTime() { return startTime; }
@@ -57,6 +49,7 @@ public class TimeSlot {
     public String getEndTime() { return endTime; }
     public void setEndTime(String endTime) { this.endTime = endTime; }
     public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
     public int getHoursFromNow() { return hoursFromNow; }
     public void setHoursFromNow(int hoursFromNow) { this.hoursFromNow = hoursFromNow; }
 }

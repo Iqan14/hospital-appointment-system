@@ -1,6 +1,5 @@
 package model;
 
-/** Doctor: child of User; has a Schedule (composition) (Assignment 3: Doctor). */
 public class Doctor extends User {
     private String doctorId;
     private String specialization;
@@ -17,59 +16,39 @@ public class Doctor extends User {
         this.qualification = qualification;
         this.consultationFee = consultationFee;
         this.schedule = new Schedule(doctorId, 9, 13, 60);   // created together with the doctor
+        this.schedule.generateSlots(7);
     }
 
-    // Constructor 2 (overloaded): default qualification
+    // Constructor 2 (overloaded)
     public Doctor(String userId, String name, String email, String password,
                   String doctorId, String specialization, double consultationFee) {
         this(userId, name, email, "not given", password, doctorId, specialization, "MBBS", consultationFee);
     }
 
-    // ----- operations from Assignment 3 -----
     public TimeSlot[] getAvailableSlots(String date) {
         return schedule.getFreeSlots(date);
     }
 
-    public boolean updateSchedule(int startHour, int endHour, int slotMin) {
-        boolean changed = schedule.updateHours(startHour, endHour);
-        if (changed && slotMin > 0) {
-            schedule.setSlotMinutes(slotMin);
-        }
-        return changed;
-    }
+    public String getTitleName() { return "Dr. " + getName(); }
 
-    public Appointment[] viewDailyAppointments(AppointmentController c, String date) {
-        return c.getDailyAppointments(doctorId, date);
-    }
+    @Override
+    public String getRole() { return "DOCTOR"; }
 
-    public ConsultationNote recordNotes(Appointment app, String text) {
-        if (app == null || text == null || text.length() == 0) {
-            return null;
-        }
-        boolean mine = app.getDoctor().getDoctorId().equals(doctorId);
-        boolean allowed = app.getStatus().equals(Appointment.CONFIRMED)
-                          || app.getStatus().equals(Appointment.COMPLETED);
-        if (mine && allowed) {
-            ConsultationNote note = new ConsultationNote("N-" + app.getAppointmentId(), text);
-            note.save(text);
-            app.setNote(note);
-            app.markCompleted();
-            return note;
-        }
-        return null;
-    }
-
-    public String getRole() {
-        return "DOCTOR";
-    }
-
+    @Override
     public String[] getMenuOptions() {
         return new String[] { "My schedule", "Daily appointments", "Record consultation notes" };
     }
 
-    public String describe() {
-        return super.describe() + " | " + specialization + ", fee Rs. " + consultationFee;
+    @Override
+    public String[] getAllowedScreens() {
+        return new String[] { SCREEN_LOGIN, SCREEN_DOCTOR };
     }
+
+    @Override
+    public boolean canRecordNotes() { return true; }
+
+    @Override
+    public String describe() { return super.describe() + " | " + specialization; }
 
     public String getDoctorId() { return doctorId; }
     public void setDoctorId(String doctorId) { this.doctorId = doctorId; }

@@ -1,0 +1,54 @@
+digraph G {
+  rankdir=BT; compound=true; fontname="Helvetica"; nodesep=0.25; ranksep=0.6;
+  node [shape=box, fontname="Helvetica", fontsize=10, style=filled, fillcolor="#FFFFFF"];
+  edge [fontname="Helvetica", fontsize=8];
+
+  subgraph cluster_model { label="package model"; style=filled; color="#D6EAF8"; fontsize=12;
+    User [label="{«abstract»\nUser|getRole()\lgetMenuOptions()\lgetAllowedScreens()\lcanActForPatients()\lcanRecordNotes()\l}", shape=record];
+    Patient; Receptionist; Doctor; Administrator;
+    Notification [label="{«abstract»\nNotification|send()\lformatMessage()\lgetChannelName()\lcreateFor()\llogFailure()\l}", shape=record];
+    EmailNotification; SMSNotification;
+    PushNotification [label="PushNotification\n(NEW in A5)", fillcolor="#ABEBC6"];
+    Exportable [label="{«interface»\nExportable|export()\lgetTitle()\l}", shape=record];
+    PaymentProcessor [label="{«interface» (NEW)\nPaymentProcessor|sendPaymentRequest()\lgetPaymentStatus()\lrequestRefund()\lgetSupportedMethods()\l}", shape=record, fillcolor="#ABEBC6"];
+    PaymentGateway; Payment; Receipt; Report;
+    Department; Schedule; TimeSlot; Appointment; ConsultationNote;
+  }
+  subgraph cluster_service { label="package service"; style=filled; color="#FDEBD0"; fontsize=12;
+    AppointmentService [label="{AppointmentService|bookAppointment()\lcancelAppointment()\lrescheduleAppointment()\lgetDailyAppointments()\lrecordNotes()\l}", shape=record];
+    NotificationService; FeeCalculator; DoctorService; AuthService; ReportService; HospitalRepository; SampleData; InputValidator; OperationResult;
+  }
+  subgraph cluster_ui { label="package ui"; style=filled; color="#E8DAEF"; fontsize=12;
+    MainFrame; LoginPanel; BookingPanel; AppointmentsPanel; DoctorPanel; AdminPanel; UiHelper;
+    LoginListener [label="«interface»\nLoginListener"];
+  }
+  subgraph cluster_main { label="package main"; style=filled; color="#D5F5E3"; fontsize=12;
+    Main [label="Main\n(composition root)"];
+  }
+
+  edge [arrowhead=empty];
+  Patient->User; Receptionist->User; Doctor->User; Administrator->User;
+  EmailNotification->Notification; SMSNotification->Notification; PushNotification->Notification;
+  Receipt->Exportable [style=dashed]; Report->Exportable [style=dashed];
+  PaymentGateway->PaymentProcessor [style=dashed];
+  MainFrame->LoginListener [style=dashed];
+
+  edge [arrowhead=diamond, style=solid];
+  Doctor->Schedule [label="1"]; Schedule->TimeSlot [label="0..*"]; Appointment->ConsultationNote [label="0..1"];
+  Payment->Receipt;
+  edge [arrowhead=odiamond];
+  Department->Doctor; Report->Appointment;
+
+  edge [arrowhead=vee, style=solid];
+  Appointment->TimeSlot; Appointment->Patient; Appointment->Doctor;
+  Payment->PaymentProcessor [label="uses (DIP)"];
+
+  edge [arrowhead=vee, style=dashed, color="#7B241C"];
+  AppointmentService->HospitalRepository; AppointmentService->FeeCalculator; AppointmentService->PaymentProcessor [label="injected"]; AppointmentService->NotificationService [label="injected"]; AppointmentService->Appointment; AppointmentService->Payment;
+  NotificationService->Notification [label="injected channels"];
+  DoctorService->HospitalRepository; AuthService->HospitalRepository; ReportService->HospitalRepository; SampleData->HospitalRepository;
+  ReportService->Report; AuthService->User;
+  MainFrame->LoginPanel; MainFrame->BookingPanel; MainFrame->AppointmentsPanel; MainFrame->DoctorPanel; MainFrame->AdminPanel;
+  BookingPanel->AppointmentService; BookingPanel->DoctorService; AppointmentsPanel->AppointmentService; DoctorPanel->AppointmentService; DoctorPanel->DoctorService; AdminPanel->ReportService; AdminPanel->AuthService; LoginPanel->AuthService; LoginPanel->LoginListener;
+  Main->MainFrame; Main->PaymentGateway [label="new"]; Main->EmailNotification [label="new"]; Main->SMSNotification [label="new"]; Main->PushNotification [label="new"]; Main->AppointmentService [label="new"];
+}

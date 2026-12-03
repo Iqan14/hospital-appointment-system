@@ -1,8 +1,7 @@
 package model;
 
-/** A booking of one slot for one patient and one doctor (Assignment 3: Appointment). */
+/** One booking of a slot for one patient and one doctor; keeps only its own state and rules. */
 public class Appointment {
-    public static final String NEW = "NEW";
     public static final String CONFIRMED = "CONFIRMED";
     public static final String CANCELLED = "CANCELLED";
     public static final String COMPLETED = "COMPLETED";
@@ -14,7 +13,7 @@ public class Appointment {
     private String createdBy;
     private Patient patient;
     private Doctor doctor;
-    private TimeSlot slot;                 // one-way association: Appointment knows its slot
+    private TimeSlot slot;                 // one-way association: the appointment knows its slot
     private ConsultationNote note;         // composition: 0..1 note
 
     public Appointment(String appointmentId, Patient patient, Doctor doctor, TimeSlot slot,
@@ -25,71 +24,73 @@ public class Appointment {
         this.slot = slot;
         this.reason = reason;
         this.createdBy = createdBy;
-        this.status = NEW;
-        this.note = null;
+        this.status = CONFIRMED;
     }
 
+    // Constructor 2 (overloaded): created by the patient
     public Appointment(String appointmentId, Patient patient, Doctor doctor, TimeSlot slot, String reason) {
         this(appointmentId, patient, doctor, slot, reason, "PATIENT");
     }
 
     public boolean confirm() {
-        if (status.equals(NEW)) {
-            status = CONFIRMED;
-            return true;
-        }
-        return false;
+        status = CONFIRMED;
+        return true;
     }
 
     public boolean cancel() {
-        if (status.equals(CONFIRMED)) {
-            status = CANCELLED;
-            slot.release();
-            return true;
+        if (!status.equals(CONFIRMED)) {
+            return false;
         }
-        return false;
+        status = CANCELLED;
+        slot.release();
+        return true;
     }
 
+    /** The new slot must already be booked by the caller; the old slot is released here. */
     public boolean reschedule(TimeSlot newSlot) {
-        if (status.equals(CONFIRMED) && newSlot != null) {
-            TimeSlot old = slot;
-            slot = newSlot;
-            old.release();
-            return true;
+        if (!status.equals(CONFIRMED)) {
+            return false;
         }
-        return false;
+        slot.release();
+        slot = newSlot;
+        return true;
     }
 
-    public boolean isAtLeastHoursAway(int hours) {
-        return slot.getHoursFromNow() >= hours;
-    }
+    public boolean isAtLeastHoursAway(int hours) { return slot.getHoursFromNow() >= hours; }
 
-    public boolean isAtLeast24HoursAway() {
-        return isAtLeastHoursAway(24);
-    }
+    public boolean isAtLeast24HoursAway() { return isAtLeastHoursAway(24); }
 
-    public void markCompleted() {
-        if (status.equals(CONFIRMED)) {
-            status = COMPLETED;
+    public void markCompleted() { status = COMPLETED; }
+
+    public void markNoShow() { status = NO_SHOW; }
+
+    public boolean recordNote(String noteId, String text) {
+        if (note == null) {
+            ConsultationNote n = new ConsultationNote(noteId, "x");
+            if (!n.save(text)) {
+                return false;
+            }
+            note = n;
+        } else if (!note.update(text)) {
+            return false;
         }
+        markCompleted();
+        return true;
     }
 
-    public void markNoShow() {
-        if (status.equals(CONFIRMED)) {
-            status = NO_SHOW;
-        }
-    }
-
-    public String summary() {
-        return appointmentId + " | " + patient.getName() + " | " + doctor.getName() + " | "
-               + slot.getStartDateTime() + " | " + status + " | " + reason;
+    public String getSummary() {
+        return appointmentId + " | " + patient.getName() + " | " + doctor.getTitleName() + " | "
+                + slot.getStartDateTime() + " | " + status + " | " + reason;
     }
 
     public String getAppointmentId() { return appointmentId; }
+    public void setAppointmentId(String appointmentId) { this.appointmentId = appointmentId; }
     public String getReason() { return reason; }
     public void setReason(String reason) { this.reason = reason; }
     public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
     public String getCreatedBy() { return createdBy; }
+    public void setCreatedBy(String createdBy) { this.createdBy = createdBy; }
     public Patient getPatient() { return patient; }
     public Doctor getDoctor() { return doctor; }
     public TimeSlot getSlot() { return slot; }

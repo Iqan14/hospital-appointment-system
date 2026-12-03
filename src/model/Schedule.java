@@ -1,8 +1,10 @@
 package model;
 
-/** Working hours of one doctor; creates the doctor's time slots (Assignment 3: Schedule). */
+/** Working hours of one doctor; owns the TimeSlot array (composition). */
 public class Schedule {
-    private static final int NOW_HOUR = 8;    // the demo clock starts at 08:00 on the first day
+    private static final int NOW_HOUR = 8;   // the demo clock starts at 08:00 on the first day
+    public static final String[] DATES = { "2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25",
+                                           "2026-11-26", "2026-11-27", "2026-11-28" };
 
     private String scheduleId;
     private int startHour;
@@ -18,51 +20,61 @@ public class Schedule {
         this.slotMinutes = slotMinutes;
     }
 
-    private String formatTime(int totalMinutes) {
-        int h = totalMinutes / 60;
-        int m = totalMinutes % 60;
-        String hh = "" + h;
-        String mm = "" + m;
-        if (h < 10) {
-            hh = "0" + h;
-        }
-        if (m < 10) {
-            mm = "0" + m;
-        }
-        return hh + ":" + mm;
+    // Constructor 2 (overloaded): default working hours 09:00-13:00, one-hour slots
+    public Schedule(String scheduleId) {
+        this(scheduleId, 9, 13, 60);
     }
 
-    // creates the slots of one day; daysAhead = 0 means today
-    public TimeSlot[] generateSlots(String date, int daysAhead) {
-        int n = ((endHour - startHour) * 60) / slotMinutes;
-        TimeSlot[] created = new TimeSlot[n];
-        for (int i = 0; i < n; i++) {
-            int startMin = startHour * 60 + i * slotMinutes;
-            int hours = daysAhead * 24 + startMin / 60 - NOW_HOUR;
-            String id = scheduleId + "-S" + (slotCount + 1);
-            TimeSlot t = new TimeSlot(id, date, formatTime(startMin), formatTime(startMin + slotMinutes), hours);
-            created[i] = t;
-            if (slotCount < slots.length) {
-                slots[slotCount] = t;
+    private static String hourText(int hour) {
+        return (hour < 10 ? "0" : "") + hour + ":00";
+    }
+
+    /** Creates the slots of the first daysAhead days (at most the number of demo dates). */
+    public void generateSlots(int daysAhead) {
+        int step = slotMinutes / 60;
+        if (step < 1) {
+            step = 1;
+        }
+        for (int d = 0; d < daysAhead && d < DATES.length; d++) {
+            for (int h = startHour; h + step <= endHour; h += step) {
                 slotCount++;
+                String id = scheduleId + "-S" + slotCount;
+                slots[slotCount - 1] = new TimeSlot(id, DATES[d], hourText(h), hourText(h + step),
+                                                    d * 24 + (h - NOW_HOUR));
             }
         }
-        return created;
+    }
+
+    /** Changes the working hours and creates the slots again (only if nothing is booked yet). */
+    public boolean updateHours(int newStart, int newEnd) {
+        if (newStart >= newEnd) {
+            return false;
+        }
+        for (int i = 0; i < slotCount; i++) {
+            if (!slots[i].isFree()) {
+                return false;
+            }
+        }
+        this.startHour = newStart;
+        this.endHour = newEnd;
+        int days = slotCount == 0 ? 0 : 7;
+        slotCount = 0;
+        generateSlots(days);
+        return true;
     }
 
     public TimeSlot[] getFreeSlots(String date) {
-        int matches = 0;
+        int n = 0;
         for (int i = 0; i < slotCount; i++) {
-            if (slots[i].getDate().equals(date) && slots[i].isFree()) {
-                matches++;
+            if (slots[i].isFree() && slots[i].getDate().equals(date)) {
+                n++;
             }
         }
-        TimeSlot[] result = new TimeSlot[matches];
+        TimeSlot[] result = new TimeSlot[n];
         int k = 0;
         for (int i = 0; i < slotCount; i++) {
-            if (slots[i].getDate().equals(date) && slots[i].isFree()) {
-                result[k] = slots[i];
-                k++;
+            if (slots[i].isFree() && slots[i].getDate().equals(date)) {
+                result[k++] = slots[i];
             }
         }
         return result;
@@ -77,16 +89,8 @@ public class Schedule {
         return null;
     }
 
-    public boolean updateHours(int start, int end) {
-        if (start >= 0 && end <= 24 && start < end) {
-            startHour = start;
-            endHour = end;
-            return true;
-        }
-        return false;
-    }
-
     public String getScheduleId() { return scheduleId; }
+    public void setScheduleId(String scheduleId) { this.scheduleId = scheduleId; }
     public int getStartHour() { return startHour; }
     public int getEndHour() { return endHour; }
     public int getSlotMinutes() { return slotMinutes; }
