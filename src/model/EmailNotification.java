@@ -1,50 +1,65 @@
 package model;
 
-/** Sends the confirmation by e-mail (Assignment 3: EmailNotification). */
 public class EmailNotification extends Notification {
     private String emailAddress;
     private String subject;
-    private boolean isHtml;
     private String smtpServer;
+    private boolean isHtml;
 
     public EmailNotification(String notificationId, String emailAddress, String smtpServer, boolean isHtml) {
         super(notificationId);
         this.emailAddress = emailAddress;
         this.smtpServer = smtpServer;
         this.isHtml = isHtml;
-        this.subject = "Hospital appointment";
+        this.subject = "";
     }
 
+    // Constructor 2 (overloaded)
     public EmailNotification(String notificationId, String emailAddress) {
         this(notificationId, emailAddress, "smtp.hospital.local", false);
     }
 
+    // Constructor 3 (overloaded): prototype object kept by the NotificationService
+    public EmailNotification() {
+        this("PROTOTYPE", "");
+    }
+
+    @Override
+    public String getChannelName() { return "EMAIL"; }
+
+    @Override
+    public Notification createFor(String notificationId, Patient patient) {
+        return new EmailNotification(notificationId, patient.getEmail());
+    }
+
+    @Override
     public String formatMessage(Appointment app, String event) {
         setSubject("Appointment " + event);
         String text = "Dear " + app.getPatient().getName() + ",\n"
-                    + "Your appointment " + app.getAppointmentId() + " with " + app.getDoctor().getName()
-                    + " on " + app.getSlot().getStartDateTime() + " is " + event + ".\n"
-                    + "Reference number: " + app.getAppointmentId();
+                + "Your appointment " + app.getAppointmentId() + " with " + app.getDoctor().getTitleName()
+                + " on " + app.getSlot().getStartDateTime() + " is " + event + ".\n"
+                + "Reference number: " + app.getAppointmentId();
         setMessage(text);
         return text;
     }
 
+    @Override
     public boolean send() {
         if (emailAddress != null && emailAddress.contains("@")) {
-            System.out.println("[EMAIL via " + smtpServer + " to " + emailAddress + "] Subject: " + subject);
-            System.out.println(getMessage());
+            setDeliveryLog("[EMAIL via " + smtpServer + " to " + emailAddress + "] Subject: " + subject
+                    + "\n" + getMessage());
             setStatus("SENT");
-            setSentAt("2026-11-22 08:00");
             return true;
         }
         return false;
     }
 
-    public void setSubject(String s) { this.subject = s; }
-    public String getSubject() { return subject; }
     public String getEmailAddress() { return emailAddress; }
     public void setEmailAddress(String emailAddress) { this.emailAddress = emailAddress; }
-    public boolean isHtml() { return isHtml; }
-    public void setHtml(boolean isHtml) { this.isHtml = isHtml; }
+    public String getSubject() { return subject; }
+    public void setSubject(String subject) { this.subject = subject; }
     public String getSmtpServer() { return smtpServer; }
+    public void setSmtpServer(String smtpServer) { this.smtpServer = smtpServer; }
+    public boolean isHtml() { return isHtml; }
+    public void setHtml(boolean html) { this.isHtml = html; }
 }
